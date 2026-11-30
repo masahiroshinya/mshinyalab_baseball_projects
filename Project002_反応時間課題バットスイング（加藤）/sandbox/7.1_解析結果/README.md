@@ -36,3 +36,17 @@
 - スクリプトは、自分のフォルダからの相対パスで Project002 のフォルダやデータを探す。`<指標>/<ツール>/xxx.m` の深さ（`plot_by_condition.m` だけは `<指標>/xxx.m`）を変えると動かなくなるので、移すときは深さをそろえる。
 - `top_phase_viewer` は `top_trajectory_3d` のキャッシュを読むので、2 つは同じフォルダに置く。
 - 2026-10-29 以前のログ（`log/`）に書かれたパスは、並べ替える前の日付フォルダのもの。
+
+## トラブルシューティング
+
+### `load` で「ファイルが見つかりません」のエラーになる（2026-11-30、`check_Fx.m`）
+
+- 症状：`check_Fx.m`（このフォルダの直下）を実行すると、5 行目の `S = load(fullfile(an, 'x3_DataChecked', 'Data05.mat'))` でエラーになった。
+- 原因：`an = fullfile('Experiments', 'Main experiments', '03_Analysis')` は、MATLAB の現在のフォルダからの相対パスとして解釈される。エディタの「実行」で動かすと現在のフォルダがスクリプトのあるフォルダ（`sandbox/7.1_解析結果/`）に変わり、その下に `Experiments/` がないので、ファイルが見つからない。直前の `addpath(an)` は、フォルダが無くても警告だけで止まらないので、エラーは `load` の行で初めて出る。
+- 切り分け：コマンドウィンドウで `pwd` を打つと、現在のフォルダが Project002 ではないことが分かる。`which parameters` で、どの `parameters.m` が使われているかも確かめる（`Experiments/Preliminary experiments/` の下にも同じ名前のファイルがある）。
+- 解決：上の「置き場所の決まり」のとおり、スクリプト自身の場所からパスを組み立てる。このフォルダの直下に置く場合は 2 つ上が Project002 になる。
+
+```matlab
+here = fileparts(mfilename('fullpath')) ;                                  % このスクリプトのフォルダ
+an   = fullfile(here, '..', '..', 'Experiments', 'Main experiments', '03_Analysis') ;
+```
