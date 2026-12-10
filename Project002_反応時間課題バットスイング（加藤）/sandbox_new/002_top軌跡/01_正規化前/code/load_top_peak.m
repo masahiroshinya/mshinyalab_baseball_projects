@@ -24,7 +24,7 @@ PostSec = 0.10 ;   % ピークより後に描く長さ [s]
 ConditionNameArray = {'free', 'simple', 'gonogo', 'gostop'} ;   % x3 の DataArray の列の並び
 
 scriptFolder   = fileparts(mfilename('fullpath')) ;
-projectFolder  = fullfile(scriptFolder, '..', '..', '..') ;   % code → 002_… → sandbox_new → Project002
+projectFolder  = fullfile(scriptFolder, '..', '..', '..', '..') ;   % code → 01_正規化前 → 002_top軌跡 → sandbox_new → Project002
 analysisFolder = fullfile(projectFolder, 'Experiments', 'Main experiments', '03_Analysis') ;
 statPath       = fullfile(analysisFolder, 'x8_StatTable', 'StatTable.mat') ;
 cacheFolder    = fullfile(scriptFolder, 'cache') ;

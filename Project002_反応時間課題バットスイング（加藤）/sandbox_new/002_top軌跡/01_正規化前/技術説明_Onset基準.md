@@ -2,6 +2,8 @@
 
 作成：2026-12-03　加藤 和太郎（student）、Claude Code
 
+2026-12-10：`sandbox_new/002_top軌跡/` の直下から `sandbox_new/002_top軌跡/01_正規化前/` に移した。コードの `projectFolder` の行を 1 段深くした（下のコードは変更後のもの）
+
 ## 1. 目的
 
 バット先端（top マーカー）の軌跡を、**動作開始（Onset）を起点**にして描き、被験者ごとに条件を見比べる。
@@ -12,7 +14,7 @@
 
 ## 2. ピーク基準の版・前の版との違い
 
-|                            | 前の版（[top_trajectory_3d](../../sandbox/7.1_解析結果/03_top軌道_MT局面/top_trajectory_3d/技術説明.md)） | ピーク基準の版                                         | この版（Onset 基準）                                                                  |
+|                            | 前の版（[top_trajectory_3d](../../../sandbox/7.1_解析結果/03_top軌道_MT局面/top_trajectory_3d/技術説明.md)） | ピーク基準の版                                         | この版（Onset 基準）                                                                  |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | 時間の 0                   | 動作開始                                                                                                 | スイング速度ピーク                                     | 動作開始                                                                              |
 | 空間の原点（そろえるとき） | 動作開始の位置                                                                                           | ピークの位置                                           | 動作開始の位置                                                                        |
@@ -107,7 +109,7 @@ PostSec = 0.10 ;   % ピークより後に描く長さ [s]
 ConditionNameArray = {'free', 'simple', 'gonogo', 'gostop'} ;   % x3 の DataArray の列の並び
 
 scriptFolder   = fileparts(mfilename('fullpath')) ;
-projectFolder  = fullfile(scriptFolder, '..', '..', '..') ;   % code → 002_top軌跡 → sandbox_new → Project002
+projectFolder  = fullfile(scriptFolder, '..', '..', '..', '..') ;   % code → 01_正規化前 → 002_top軌跡 → sandbox_new → Project002
 analysisFolder = fullfile(projectFolder, 'Experiments', 'Main experiments', '03_Analysis') ;
 statPath       = fullfile(analysisFolder, 'x8_StatTable', 'StatTable.mat') ;
 cacheFolder    = fullfile(scriptFolder, 'cache') ;

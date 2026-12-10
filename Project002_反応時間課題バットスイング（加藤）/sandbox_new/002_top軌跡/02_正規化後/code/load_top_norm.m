@@ -18,9 +18,9 @@ function N = load_top_norm(nPoint)
 if nargin < 1, nPoint = 101 ; end   % 0, 1, ..., 100 %
 
 scriptFolder   = fileparts(mfilename('fullpath')) ;
-projectFolder  = fullfile(scriptFolder, '..', '..', '..') ;   % code → 004_top軌跡_正規化 → sandbox_new → Project002
+projectFolder  = fullfile(scriptFolder, '..', '..', '..', '..') ;   % code → 02_正規化後 → 002_top軌跡 → sandbox_new → Project002
 analysisFolder = fullfile(projectFolder, 'Experiments', 'Main experiments', '03_Analysis') ;
-addpath(fullfile(scriptFolder, '..', '..', '002_top軌跡', 'code')) ;   % load_top_onset.m
+addpath(fullfile(scriptFolder, '..', '..', '01_正規化前', 'code')) ;   % load_top_onset.m
 addpath(analysisFolder) ;                                               % diff3p.m
 
 Traj = load_top_onset() ;

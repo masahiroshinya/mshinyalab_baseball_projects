@@ -2,11 +2,13 @@
 
 作成：2026-12-03　加藤 和太郎（student）、Claude Code
 
+2026-12-10：`sandbox_new/002_top軌跡/` の直下から `sandbox_new/002_top軌跡/01_正規化前/` に移した。コードの `projectFolder` の行を 1 段深くした（下のコードは変更後のもの）
+
 ## 1. 目的
 
 バット先端（top マーカー）の軌跡を、**スイング速度ピーク（top 合成速度のピーク ＝ MT の終わり）を起点**にして描き、被験者ごとに条件を見比べる。
 
-前の版（[top_trajectory_3d](../../sandbox/7.1_解析結果/03_top軌道_MT局面/top_trajectory_3d/技術説明.md)）は動作開始（Onset）を起点にしていた。ピークを起点にすると、ピークの直前（AT・LT）が条件で重なるか、条件の違いが前半（HT）に出るかを、時間と位置の両方で見られる（[001 の tPeak 基準の MT の内訳図](../001_MovemetTime_加速局面比較/01_tPeak基準_MT条件間比較/) と同じ考え方）。
+前の版（[top_trajectory_3d](../../../sandbox/7.1_解析結果/03_top軌道_MT局面/top_trajectory_3d/技術説明.md)）は動作開始（Onset）を起点にしていた。ピークを起点にすると、ピークの直前（AT・LT）が条件で重なるか、条件の違いが前半（HT）に出るかを、時間と位置の両方で見られる（[001 の tPeak 基準の MT の内訳図](../001_MovemetTime_加速局面比較/01_tPeak基準_MT条件間比較/) と同じ考え方）。
 
 ## 2. 前の版（Onset 基準）から変えたところ
 
@@ -91,7 +93,7 @@ PostSec = 0.10 ;   % ピークより後に描く長さ [s]
 ConditionNameArray = {'free', 'simple', 'gonogo', 'gostop'} ;   % x3 の DataArray の列の並び
 
 scriptFolder   = fileparts(mfilename('fullpath')) ;
-projectFolder  = fullfile(scriptFolder, '..', '..', '..') ;   % code → 002_… → sandbox_new → Project002
+projectFolder  = fullfile(scriptFolder, '..', '..', '..', '..') ;   % code → 01_正規化前 → 002_top軌跡 → sandbox_new → Project002
 analysisFolder = fullfile(projectFolder, 'Experiments', 'Main experiments', '03_Analysis') ;
 statPath       = fullfile(analysisFolder, 'x8_StatTable', 'StatTable.mat') ;
 cacheFolder    = fullfile(scriptFolder, 'cache') ;
