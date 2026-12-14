@@ -115,3 +115,58 @@ git pull
 
 - `git reset --hard` は作業ツリーごと巻き戻すため、未コミットの編集が消える。今回のような「インデックスだけ壊れている」ケースでは **`--hard` なしの `git reset`** を使う。
 - `pull.rebase = true` が設定されているため、未ステージの変更が残っていると `cannot pull with rebase: You have unstaged changes.` で止まる。先に commit / stash / 復元して作業ツリーをきれいにしてから pull する。
+
+---
+
+## トラブルシューティング：`git pull` が "untracked working tree files would be overwritten" で失敗する
+
+### 症状（2026-12-12 発生）
+
+```
+Updating 16a7813..131deca
+error: The following untracked working tree files would be overwritten by merge:
+        Project002_反応時間課題バットスイング（加藤）/log/2026-12-10_01.md
+Please move or remove them before you merge.
+Aborting
+```
+
+### 原因
+
+2 台の PC で同じ日にセッションを行い、どちらも `log/2026-12-10_01.md` を作った。片方の PC（ログは S04 のフィードバックシートの作り直し）ではまだコミットしておらず、もう片方の PC（ログは床反力の定性評価・COP の勉強）ではコミットして push した。pull すると、リモートの同じ名前のファイルが、手元の未追跡のファイルを上書きしてしまうため、git が止めた。2 つは名前が同じだけで、中身は別のセッションのログ。
+
+### 切り分け手順
+
+```bash
+git fetch
+git log HEAD..origin/main                                   # 取り込まれていないコミットを見る
+git show "origin/main:<パス>/log/2026-12-10_01.md" > remote.md
+diff remote.md log/2026-12-10_01.md                          # 同じ内容か、別のファイルか
+git diff --name-only HEAD origin/main                        # 手元の変更とリモートの変更が重なるか
+```
+
+### 解決策
+
+中身が別のセッションのログなので、手元のほうの番号を上げて両方を残す。
+
+```bash
+mv log/2026-12-10_01.md log/2026-12-10_02.md
+git pull
+```
+
+- 中身が同じなら、手元のファイルを消して（または退避して）pull すればよい。
+- **ファイルを消してから pull しない**こと（未追跡のファイルは git に残っていないので、消すと戻せない）。
+
+### 予防
+
+- 作業を始める前に必ず `git pull` する（Step 1）。ログの番号は pull したあとに決める。
+- セッションの終わりにはコミットと push をする。コミットせずに PC を替えない。
+
+### pull のあとで自分の変更が消えたように見えるとき（2026-12-12）
+
+pull がうまくいかずに試しているうちに、手元の変更が `git stash` で退避されていることがある（今回は S04 のフィードバックシートの 6 ファイル）。消えたのではないので、次のように戻す。
+
+```bash
+git stash list                     # 退避の一覧（新しいものが stash@{0}）
+git stash show --stat "stash@{0}"  # 中のファイルを確かめる
+git stash apply "stash@{0}"        # 作業ツリーに戻す（stash は残る。戻ったのを確かめてから git stash drop）
+```
