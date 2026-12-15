@@ -501,3 +501,86 @@ redraw() ;
 
 end
 ```
+
+## 7. LT を強調した 1 試行の X–Z 平面の図（2026-12-15）
+
+局面の説明（`Manuscript/分析の流れ資料/` の実測版の動画）と同じ色で、1 試行の軌跡の LT の部分を強調した図。
+
+- 出力：`output/LT強調_1試行/PeakVelTop基準_XZ平面_LT強調_S06_simple_Trial10.png`（300 dpi）と `.pdf`（ベクター）
+- 試行：S06 の Simple・Trial 10（これまでの模式図・資料で代表試行として使ってきた試行）。HT 324 ms・LT 192 ms・AT 56 ms
+- データ：このツールの `load_top_peak.m` の Traj（キャッシュ）をそのまま使った。ピークの位置を原点にそろえた（`top_trajectory_peak_xz` の既定と同じ）
+- 線：LT ＝ 水色 #56B4E9 の太線（5 pt）、HT ＝ #D55E00・AT ＝ #CC79A7 の細線（1.5 pt）、局面の外（動作開始の前の構え、ピーク + 0.1 s まで）＝ 灰色の細線。色はポスターの Fig.5（`phaseColour`）と同じ
+- 印：○ 動作開始・▲ フック頂点・● ループ最深点・★ ピーク（黒）
+- スクリプト：student ロールのためプロジェクトには置かず、下に全文を載せる。使うときは `make_lt_highlight_xz.m` として保存し、MATLAB で `make_lt_highlight_xz(6, 'simple', 10, '<このフォルダ>/output/LT強調_1試行')` を実行する（出力フォルダの 2 つ上の `code/` から `load_top_peak` を読む）。被験者・条件（`'free'`・`'simple'`・`'gonogo'`・`'gostop'`）・試行番号を変えれば、ほかの試行も描ける
+
+### LT と AT を太くした版（2026-12-15）
+
+- 出力：`output/LT強調_1試行/PeakVelTop基準_XZ平面_LT・AT強調_S06_simple_Trial10.png`・`.pdf`（LT だけを太くした版も残してある）
+- 下の `make_lt_highlight_xz.m` から次の 3 か所を変え、`make_lt_at_highlight_xz.m` として保存して実行した（引数は同じ）
+  - 関数名を `make_lt_at_highlight_xz` にする
+  - `hAT = seg(ev(3), ev(4), colAT, 1.5) ;` の線の太さを `5` にする（LT と同じ）
+  - ファイル名の `LT強調` を `LT・AT強調` にする
+
+### トラブルシューティング：load_top_peak が見つからない
+
+- 症状：はじめの実行で `addpath` が「名前が存在しないか、ディレクトリではありません」と警告し、`関数または変数 'load_top_peak' が認識されません` で止まった
+- 原因：`code/` の場所を「出力フォルダ/../../code」で求めていたが、出力フォルダがまだなかったため、パスが解決できなかった
+- 解決：先に出力フォルダを作ってから `addpath` するように直した
+
+### make_lt_highlight_xz.m
+
+```matlab
+function make_lt_highlight_xz(subject, condition, trial, outFolder)
+% スイング速度ピーク基準の top 軌跡（1 試行）を X–Z 平面に描き、LT を太い水色で強調する
+%   データ：load_top_peak.m（sandbox_new/002_top軌跡/01_正規化前/code）の Traj
+%   線：局面の前・ピークのあと ＝ 灰色の細線、HT・AT ＝ 局面の色の細線、LT ＝ 水色の太線
+%   局面の色：ポスター Fig.5 の phaseColour（HT #D55E00・LT #56B4E9・AT #CC79A7）
+%   印：○ 動作開始・▲ フック頂点・● ループ最深点・★ ピーク
+if ~exist(outFolder, 'dir'), mkdir(outFolder) ; end
+codeFolder = fullfile(outFolder, '..', '..', 'code') ;
+addpath(codeFolder) ;
+Traj = load_top_peak() ;
+k = find([Traj.Subject] == subject & strcmp({Traj.Condition}, condition) & [Traj.Trial] == trial) ;
+assert(numel(k) == 1, '試行が見つかりません') ;
+
+hex = @(h) sscanf(h(2:end), '%2x%2x%2x')' / 255 ;
+colHT = hex('#D55E00') ; colLT = hex('#56B4E9') ; colAT = hex('#CC79A7') ;
+colOut = [0.65 0.65 0.65] ; ink = hex('#2B2B2B') ;
+
+tAxis = Traj(k).T ; iPeak = find(tAxis == 0) ;
+P  = Traj(k).XYZ - Traj(k).XYZ(iPeak,:) ;   % ピークの位置を原点（ツールの既定と同じ）
+ev = Traj(k).IEvent ;                        % [動作開始 フック頂点 ループ最深点 ピーク]
+first = find(~isnan(P(:,1)), 1) ; last = find(~isnan(P(:,1)), 1, 'last') ;
+
+fig = figure('Color', 'w', 'Units', 'centimeters', 'Position', [2 2 16 13], 'Visible', 'off') ;
+ax = axes(fig) ; hold(ax, 'on') ;
+set(ax, 'FontName', 'Hiragino Sans', 'FontSize', 11, 'LineWidth', 0.8, 'TickDir', 'out', 'Box', 'off') ;
+seg = @(a, b, c, w) plot(ax, P(a:b,1), P(a:b,3), '-', 'Color', c, 'LineWidth', w) ;
+hOut = seg(first, ev(1), colOut, 1.2) ;      % 局面の前（構え）
+seg(ev(4), last, colOut, 1.2) ;              % ピークのあと
+hHT = seg(ev(1), ev(2), colHT, 1.5) ;
+hAT = seg(ev(3), ev(4), colAT, 1.5) ;
+hLT = seg(ev(2), ev(3), colLT, 5) ;          % LT だけ太く
+
+mk = {'o', '^', 'o', 'p'} ; ms = [8 9 8 14] ;
+for e = 1:4
+    face = ink ; if e == 1, face = 'w' ; end
+    plot(ax, P(ev(e),1), P(ev(e),3), mk{e}, 'MarkerSize', ms(e), 'MarkerFaceColor', face, ...
+        'MarkerEdgeColor', ink, 'LineWidth', 1.2) ;
+end
+
+axis(ax, 'equal') ;
+xlabel(ax, 'X：投手方向 (m)') ; ylabel(ax, 'Z：鉛直 (m)') ;
+condLabel = containers.Map({'free','simple','gonogo','gostop'}, {'Free','Simple','Go/No-go','Go/Stop'}) ;
+title(ax, {sprintf('S%02d %s Trial %d（ピークの位置を原点）', subject, condLabel(condition), trial), ...
+    '○ 動作開始　▲ フック頂点　● ループ最深点　★ ピーク'}, 'FontWeight', 'normal', 'FontSize', 11) ;
+legend(ax, [hHT hLT hAT hOut], {'HT', 'LT', 'AT', '局面の外'}, 'Location', 'northeastoutside', 'Box', 'off') ;
+
+if ~exist(outFolder, 'dir'), mkdir(outFolder) ; end
+base = sprintf('PeakVelTop基準_XZ平面_LT強調_S%02d_%s_Trial%02d', subject, condition, trial) ;
+exportgraphics(fig, fullfile(outFolder, [base '.png']), 'Resolution', 300) ;
+exportgraphics(fig, fullfile(outFolder, [base '.pdf']), 'ContentType', 'vector') ;
+fprintf('HT %.0f ms・LT %.0f ms・AT %.0f ms\n', diff(ev) / Traj(k).Fs * 1000) ;
+fprintf('保存：%s\n', fullfile(outFolder, base)) ;
+end
+```
