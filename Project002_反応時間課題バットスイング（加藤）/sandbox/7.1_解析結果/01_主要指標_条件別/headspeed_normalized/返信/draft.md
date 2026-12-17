@@ -2,7 +2,7 @@
 ポスター発表の後の依頼（フリー条件で正規化したヘッドスピードを対応なしで検定）への返信の原稿。md を正とし、docx は生成物。
 値は S04 の再測定（2026-11-16）の後のデータ（../技術説明.md の 8〜10 節、log/2026-11-17_01.md）。
 図 1：../headspeed_rate/output/headspeed_rate_A.png
-図 2：Manuscript/2026箱根合宿/02_ポスター/figure/HookTime説明図/hooktime_schematic_all_phases.svg（ポスターの Fig.5）を Chrome（headless、3.5 倍）で PNG にしたもの
+図 2：Manuscript/03_2026箱根合宿/02_ポスター/figure/HookTime説明図/hooktime_schematic_all_phases.svg（ポスターの Fig.5）を Chrome（headless、3.5 倍）で PNG にしたもの
 図 3：../../03_top軌道_MT局面/phase_time_stack/output/phase_time_stack.png（2026-11-17 に新しいデータで作り直した）
 変換：./convert.sh（sandbox/6.1_Pandoc/技術説明.md の方式）
 2026-11-17 加藤 和太郎（AI 補助で作成）
